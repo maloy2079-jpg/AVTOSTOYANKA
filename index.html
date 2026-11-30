@@ -130,7 +130,15 @@
         <button type="button" id="btnEditTariffs" class="btn-sm locked" onclick="openTariffModal()">⚙ Настроить цены</button>
       </div>
       <div class="tariffs" id="tariffBtns"></div>
-      <div id="formOnceBox"></div>
+
+      <div class="row-2">
+        <div id="fOncePlate"></div>
+        <div id="fOncePhone"></div>
+      </div>
+      <div class="row-2">
+        <div id="fOnceRate"></div>
+        <div id="fOnceDays"></div>
+      </div>
 
       <label>Способ оплаты</label>
       <div class="pay-switch">
@@ -138,6 +146,7 @@
         <button type="button" class="pay-btn" onclick="setPay('once','card',this)">Безнал</button>
       </div>
 
+      <div id="fOnceNote"></div>
       <button type="button" class="btn btn-success" onclick="addOnce()">+ Принять автомобиль</button>
     </div>
 
@@ -157,24 +166,17 @@
   <div id="tab-regular" class="section">
     <div class="card">
       <strong style="display:block; margin-bottom:10px;">Добавить постоянного клиента (месяц)</strong>
-      <div id="formRegBox"></div>
+      <div class="row-2">
+        <div id="fRegPlate"></div>
+        <div id="fRegOwner"></div>
+      </div>
+      <div class="row-2">
+        <div id="fRegAmount"></div>
+        <div id="fRegUntil"></div>
+      </div>
 
       <label>Способ оплаты</label>
       <div class="pay-switch">
         <button type="button" class="pay-btn active" onclick="setPay('reg','cash',this)">Наличные</button>
         <button type="button" class="pay-btn" onclick="setPay('reg','card',this)">Безнал</button>
       </div>
-      <button type="button" class="btn" onclick="addRegular()">+ Добавить постоянного</button>
-    </div>
-
-    <div class="card">
-      <strong>База постоянных клиентов</strong>
-      <div id="regList" style="margin-top:10px;"></div>
-    </div>
-  </div>
-
-  <!-- КАССА И ОТЧЕТ -->
-  <div id="tab-cash" class="section">
-    <div id="expenseCard" class="card locked">
-      <strong style="display:block; margin-bottom:10px;">Внести расход</strong>
-      <div id="formExpBox"></div>
