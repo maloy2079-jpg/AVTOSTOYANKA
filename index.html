@@ -1,679 +1,170 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учёт Автостоянки — Касса и Машины</title>
-    <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #f1f5f9; margin: 0; padding: 14px; color: #1e293b; }
-        .container { max-width: 740px; margin: 0 auto; }
-        h1 { font-size: 20px; margin: 0 0 12px; text-align: center; color: #0f172a; }
-        
-        .cash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .cash-card { background: #1e293b; color: #fff; border-radius: 12px; padding: 12px; }
-        .cash-title { font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
-        .cash-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px; }
-        .in-val { color: #4ade80; font-weight: 600; }
-        .out-val { color: #f87171; font-weight: 600; }
-        .bal-val { font-size: 16px; font-weight: 700; color: #38bdf8; border-top: 1px solid #334155; padding-top: 5px; margin-top: 5px; display: flex; justify-content: space-between; }
-        
-        .total-banner { background: #0f172a; color: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-        .total-banner span { font-size: 14px; color: #cbd5e1; }
-        .total-banner strong { font-size: 20px; color: #4ade80; }
-
-        .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
-        .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 600; color: #475569; cursor: pointer; transition: 0.15s; }
-        .tab-btn.active { background: #fff; color: #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-
-        .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-        .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; color: #334155; display: flex; justify-content: space-between; align-items: center; }
-        
-        .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
-        .form-row > * { flex: 1; }
-        input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 15px; background: #fff; }
-        input:focus, select:focus { outline: none; border-color: #2563eb; }
-
-        .tariffs-box { margin-bottom: 10px; }
-        .tariffs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; color: #64748b; }
-        .edit-tariffs-link { background: none; border: none; color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
-        .tariff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .tariff-btn { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.12s; }
-        .tariff-btn:hover { background: #eff6ff; border-color: #93c5fd; }
-        .tariff-btn.selected { background: #dbeafe; border-color: #2563eb; }
-        .t-name { display: block; font-size: 12px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .t-price { display: block; font-size: 13px; font-weight: 700; color: #2563eb; margin-top: 2px; }
-
-        .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 15px; font-weight: 600; cursor: pointer; color: #fff; }
-        .btn-blue { background: #2563eb; }
-        .btn-blue:active { background: #1d4ed8; }
-        .btn-green { background: #16a34a; }
-        .btn-red { background: #dc2626; }
-        .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 7px; }
-        .btn-edit { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 9px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; }
-        .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 6px 9px; border-radius: 7px; cursor: pointer; font-size: 13px; }
-
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; }
-        .item-row:last-child { border-bottom: none; }
-        .item-main { flex: 1; }
-        .item-plate { font-weight: 700; font-size: 16px; color: #0f172a; }
-        .item-sub { font-size: 12px; color: #64748b; margin-top: 3px; line-height: 1.4; }
-        .phone-link { color: #2563eb; text-decoration: none; font-weight: 600; }
-        .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-        .badge-cash { background: #dcfce7; color: #166534; }
-        .badge-card { background: #dbeafe; color: #1e40af; }
-        .badge-cat { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-        .badge-exp { background: #fee2e2; color: #991b1b; }
-        .badge-ok { background: #dcfce7; color: #166534; }
-        
-        .actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
-        .hidden { display: none !important; }
-        .empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 14px 0; }
-        .search-input { margin-bottom: 10px; background: #f8fafc; }
-
-        .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-        .modal-box { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
-        .modal-title { font-size: 17px; font-weight: 700; margin: 0 0 12px; color: #0f172a; }
-        .modal-field { margin-bottom: 10px; }
-        .modal-field label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-        .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
-        .btn-gray { background: #e2e8f0; color: #334155; }
-
-        @media (max-width: 500px) {
-            .cash-grid { grid-template-columns: 1fr; }
-            .form-row { flex-direction: column; }
-            .tariff-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Учёт Автостоянки</title>
+  <style>
+    *{box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{margin:0 auto;padding:14px;background:#f1f5f9;color:#0f172a;max-width:600px;padding-bottom:50px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:6px}
+    h1{font-size:20px;margin:0}
+    .pill{font-size:12px;padding:6px 10px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer}
+    .pill.adm{background:#dcfce7;color:#166534}.pill.grd{background:#fef3c7;color:#92400e}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .card{background:#fff;border-radius:14px;padding:14px;border:1px solid #e2e8f0;margin-bottom:12px}
+    .ct{font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px}
+    .sr{display:flex;justify-content:space-between;font-size:13px;margin:3px 0}
+    .st{font-size:17px;font-weight:800;margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0}
+    .tot{background:#1e293b;color:#fff;text-align:center;padding:12px;border-radius:12px;font-size:16px;margin-bottom:14px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:14px;background:#e2e8f0;padding:4px;border-radius:10px}
+    .tb{border:none;background:none;padding:9px 4px;border-radius:8px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer}
+    .tb.act{background:#fff;color:#0f172a}
+    .sec{display:none}.sec.act{display:block}
+    label{display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px}
+    input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px}
+    .tf,.ps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .tfb,.pb{padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:600;cursor:pointer}
+    .pb.act{background:#1e293b;color:#fff}
+    .btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:700;color:#fff;background:#2563eb;cursor:pointer}
+    .btn.g{background:#16a34a}.btn.r{background:#dc2626}
+    .bsm{padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:600;cursor:pointer}
+    .it{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e2e8f0;gap:6px;font-size:14px}
+    .lk{display:none!important}
+  </style>
 </head>
 <body>
-<div class="container">
-    <h1>🅿️ Учёт Автостоянки</h1>
+<header>
+  <h1>🅿 Учёт Автостоянки</h1>
+  <div style="display:flex;gap:5px;align-items:center">
+    <button type="button" id="bPin" class="pill lk" onclick="chPin()">PIN</button>
+    <button type="button" id="bMod" class="pill grd" onclick="togAdm()">🔒 Охрана</button>
+    <span id="sDot" class="pill" onclick="ld()">🔄</span>
+  </div>
+</header>
 
-    <div class="cash-grid">
-        <div class="cash-card">
-            <div class="cash-title"><span>💵 НАЛИЧНЫЕ</span></div>
-            <div class="cash-row"><span>Приход:</span><span class="in-val" id="cashIn">0 ₽</span></div>
-            <div class="cash-row"><span>Расход:</span><span class="out-val" id="cashOut">0 ₽</span></div>
-            <div class="bal-val"><span>В кассе:</span><span id="cashBal">0 ₽</span></div>
-        </div>
-        <div class="cash-card">
-            <div class="cash-title"><span>💳 БЕЗНАЛИЧНЫЕ</span></div>
-            <div class="cash-row"><span>Приход:</span><span class="in-val" id="cardIn">0 ₽</span></div>
-            <div class="cash-row"><span>Расход:</span><span class="out-val" id="cardOut">0 ₽</span></div>
-            <div class="bal-val"><span>На счёте:</span><span id="cardBal">0 ₽</span></div>
-        </div>
-    </div>
+<div class="g2">
+  <div class="card" style="margin:0"><div class="ct">💵 НАЛИЧНЫЕ</div><div class="sr"><span>Приход:</span><span id="cI">0 ₽</span></div><div class="sr"><span>Расход:</span><span id="cO">0 ₽</span></div><div class="st">В кассе: <span id="cB">0 ₽</span></div></div>
+  <div class="card" style="margin:0"><div class="ct">💳 БЕЗНАЛИЧНЫЕ</div><div class="sr"><span>Приход:</span><span id="kI">0 ₽</span></div><div class="sr"><span>Расход:</span><span id="kO">0 ₽</span></div><div class="st">На счёте: <span id="kB">0 ₽</span></div></div>
+</div>
+<div class="tot">Общий остаток: <strong id="tB">0 ₽</strong></div>
 
-    <div class="total-banner">
-        <span>Общий остаток (Нал + Безнал):</span>
-        <strong id="totalBal">0 ₽</strong>
-    </div>
-
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('daily', this)">🚗 Разовые</button>
-        <button class="tab-btn" onclick="switchTab('monthly', this)">📅 Постоянные (Месяц)</button>
-        <button class="tab-btn" onclick="switchTab('expenses', this)">💸 Расходы и Касса</button>
-    </div>
-
-    <!-- ВКЛАДКА 1: РАЗОВЫЕ МАШИНЫ -->
-    <div id="tab-daily">
-        <div class="card">
-            <div class="card-title">Поставить разовую машину</div>
-            
-            <div class="tariffs-box">
-                <div class="tariffs-header">
-                    <span>Быстрый выбор тарифа (4 категории):</span>
-                    <button type="button" class="edit-tariffs-link" onclick="openTariffModal()">⚙️ Настроить цены</button>
-                </div>
-                <div class="tariff-grid" id="tariffButtons"></div>
-            </div>
-
-            <div class="form-row">
-                <input type="text" id="dPlate" placeholder="Госномер (А123ВС 75)">
-                <input type="tel" id="dPhone" placeholder="Телефон (8 914 ...)">
-            </div>
-            <div class="form-row">
-                <input type="number" id="dAmount" placeholder="Сумма (₽)">
-                <select id="dPayType">
-                    <option value="cash">💵 Наличные</option>
-                    <option value="card">💳 Безналичные</option>
-                </select>
-            </div>
-            <div class="form-row">
-                <input type="text" id="dNote" placeholder="Категория / примечание">
-            </div>
-            <button class="btn btn-blue" onclick="addDaily()">+ Записать машину и приход</button>
-        </div>
-
-        <div class="card">
-            <div class="card-title">
-                <span>Разовые заезды (<span id="dailyCount">0</span>)</span>
-            </div>
-            <input type="text" class="search-input" id="searchDaily" placeholder="🔍 Поиск по номеру или телефону..." oninput="render()">
-            <div id="dailyList"></div>
-        </div>
-    </div>
-
-    <!-- ВКЛАДКА 2: ПОСТОЯННЫЕ (МЕСЯЦ) -->
-    <div id="tab-monthly" class="hidden">
-        <div class="card">
-            <div class="card-title">Добавить постоянного клиента (Месяц)</div>
-            <div class="form-row">
-                <input type="text" id="mPlate" placeholder="Госномер (К777КК 75)">
-                <input type="text" id="mOwner" placeholder="Имя / Телефон владельца">
-            </div>
-            <div class="form-row">
-                <input type="number" id="mAmount" placeholder="Оплата за месяц (₽)">
-                <select id="mPayType">
-                    <option value="cash">💵 Наличные</option>
-                    <option value="card">💳 Безналичные</option>
-                </select>
-            </div>
-            <div class="form-row">
-                <input type="date" id="mPaidUntil" title="Оплачено до">
-            </div>
-            <button class="btn btn-green" onclick="addMonthly()">+ Добавить и зачислить оплату</button>
-        </div>
-
-        <div class="card">
-            <div class="card-title">
-                <span>База постоянных (<span id="monthlyCount">0</span>)</span>
-            </div>
-            <input type="text" class="search-input" id="searchMonthly" placeholder="🔍 Поиск по номеру или имени..." oninput="render()">
-            <div id="monthlyList"></div>
-        </div>
-    </div>
-
-    <!-- ВКЛАДКА 3: РАСХОДЫ И ИСТОРИЯ КАССЫ -->
-    <div id="tab-expenses" class="hidden">
-        <div class="card">
-            <div class="card-title">Внести расход</div>
-            <div class="form-row">
-                <input type="text" id="eTitle" placeholder="На что расход (зарплата, свет, хознужды)">
-            </div>
-            <div class="form-row">
-                <input type="number" id="eAmount" placeholder="Сумма расхода (₽)">
-                <select id="ePayType">
-                    <option value="cash">💵 Из наличных</option>
-                    <option value="card">💳 С безнала</option>
-                </select>
-            </div>
-            <button class="btn btn-red" onclick="addExpense()">− Списать расход</button>
-        </div>
-
-        <div class="card">
-            <div class="card-title">
-                <span>Вся история операций</span>
-                <button class="btn btn-del btn-sm" onclick="clearAllData()">Сбросить всё</button>
-            </div>
-            <div id="opsList"></div>
-        </div>
-    </div>
+<div class="tabs">
+  <button type="button" class="tb act" onclick="tab('o',this)">🚗 Разовые</button>
+  <button type="button" class="tb" onclick="tab('r',this)">📅 Постоянные</button>
+  <button type="button" class="tb" onclick="tab('c',this)">💸 Касса</button>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ЗАПИСЕЙ -->
-<div id="editModal" class="modal-bg hidden" onclick="closeModalOnBg(event, 'editModal')">
-    <div class="modal-box">
-        <div class="modal-title" id="modalTitle">Редактировать запись</div>
-        <div id="modalBody"></div>
-        <div class="modal-btns">
-            <button class="btn btn-gray" onclick="closeModal('editModal')">Отмена</button>
-            <button class="btn btn-blue" onclick="saveEdit()">Сохранить</button>
-        </div>
-    </div>
+<div id="t-o" class="sec act">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Разовая машина</strong><button type="button" id="bTf" class="bsm lk" onclick="edTf()">⚙ Цены</button></div>
+    <div class="tf" id="tfB"></div><div id="boxO"></div>
+    <div class="ps"><button type="button" class="pb act" onclick="sP('o','cash',this)">💵 Наличные</button><button type="button" class="pb" onclick="sP('o','card',this)">💳 Безнал</button></div>
+    <button type="button" class="btn g" onclick="addO()">+ Записать машину</button>
+  </div>
+  <div class="card"><strong>На стоянке (<span id="oCnt">0</span>)</strong><div id="lO" style="margin-top:8px"></div></div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ 4 ТАРИФОВ -->
-<div id="tariffModal" class="modal-bg hidden" onclick="closeModalOnBg(event, 'tariffModal')">
-    <div class="modal-box">
-        <div class="modal-title">Настройка 4 категорий тарифов</div>
-        <div id="tariffModalBody"></div>
-        <div class="modal-btns">
-            <button class="btn btn-gray" onclick="closeModal('tariffModal')">Отмена</button>
-            <button class="btn btn-blue" onclick="saveTariffs()">Сохранить тарифы</button>
-        </div>
-    </div>
+<div id="t-r" class="sec">
+  <div class="card">
+    <strong style="display:block;margin-bottom:8px">Постоянный клиент (Месяц)</strong><div id="boxR"></div>
+    <div class="ps"><button type="button" class="pb act" onclick="sP('r','cash',this)">💵 Наличные</button><button type="button" class="pb" onclick="sP('r','card',this)">💳 Безнал</button></div>
+    <button type="button" class="btn" onclick="addR()">+ Добавить клиента</button>
+  </div>
+  <div class="card"><strong>База постоянных (<span id="rCnt">0</span>)</strong><div id="lR" style="margin-top:8px"></div></div>
 </div>
 
+<div id="t-c" class="sec">
+  <div id="cExp" class="card lk">
+    <strong style="display:block;margin-bottom:8px">Внести расход</strong><div id="boxE"></div>
+    <div class="ps"><button type="button" class="pb act" onclick="sP('e','cash',this)">💵 Наличные</button><button type="button" class="pb" onclick="sP('e','card',this)">💳 Безнал</button></div>
+    <button type="button" class="btn r" onclick="addE()">− Списать расход</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>История операций</strong><button type="button" id="bRst" class="bsm lk" style="color:#dc2626" onclick="rst()">Сбросить всё</button></div>
+    <div id="lT"></div>
+  </div>
+</div>
 <script>
-    const DEFAULT_TARIFFS = [
-        { name: 'Легковая', price: 250 },
-        { name: 'Кроссовер / Джип', price: 300 },
-        { name: 'Газель / Микроавтобус', price: 400 },
-        { name: 'Фура / Грузовая', price: 600 }
-    ];
+// https://avtostoyanka-d43d5-default-rtdb.asia-southeast1.firebasedatabase.app/
+var FB_URL = "ВСТАВЬТЕ_ССЫЛКУ_FIREBASE";
 
-    let state = JSON.parse(localStorage.getItem('parkingDataV4') || 'null');
-    if (!state) {
-        const oldData = JSON.parse(localStorage.getItem('parkingDataV3') || 'null');
-        if (oldData) {
-            state = { ...oldData, tariffs: DEFAULT_TARIFFS };
-        } else {
-            state = { daily: [], monthly: [], ops: [], tariffs: DEFAULT_TARIFFS };
-        }
-    }
-    if (!state.tariffs || state.tariffs.length !== 4) {
-        state.tariffs = DEFAULT_TARIFFS;
-    }
+function mk(p,l,i,t,ph){var b=document.getElementById(p),lb=document.createElement('label'),inpt=document.createElement('input');lb.textContent=l;inpt.id=i;inpt.type=t;if(ph)inpt.placeholder=ph;b.appendChild(lb);b.appendChild(inpt);}
+mk('boxO','Госномер или марка','oPl','text','А123ВС');mk('boxO','Сумма (₽)','oAm','number','600');
+mk('boxR','Госномер и марка','rPl','text','К777КК');mk('boxR','Оплачено до','rUn','date','');mk('boxR','Сумма оплаты (₽)','rAm','number','4500');
+mk('boxE','На что потрачено','eTt','text','Уборка, зарплата');mk('boxE','Сумма расхода (₽)','eAm','number','1000');
 
-    let selectedTariffIdx = null;
-    let editContext = null;
+var st={pin:"1234",tf:[{n:"Легковая",p:600},{n:"Кроссовер",p:800},{n:"Газель",p:1000},{n:"Грузовая",p:2000}],o:[],r:[],t:[]};
+var adm=false,pay={o:'cash',r:'cash',e:'cash'};
 
-    const todayPlusMonth = () => {
-        const d = new Date();
-        d.setMonth(d.getMonth() + 1);
-        return d.toISOString().split('T')[0];
-    };
-    document.getElementById('mPaidUntil').value = todayPlusMonth();
-
-    function save() {
-        localStorage.setItem('parkingDataV4', JSON.stringify(state));
-        render();
-    }
-
-    function nowStr() {
-        const d = new Date();
-        return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
-    }
-
-    function selectTariff(idx) {
-        selectedTariffIdx = idx;
-        const t = state.tariffs[idx];
-        document.getElementById('dAmount').value = t.price;
-        document.getElementById('dNote').value = t.name;
-        renderTariffButtons();
-    }
-
-    function renderTariffButtons() {
-        const grid = document.getElementById('tariffButtons');
-        grid.innerHTML = state.tariffs.map((t, i) => `
-            <div class="tariff-btn ${selectedTariffIdx === i ? 'selected' : ''}" onclick="selectTariff(${i})">
-                <span class="t-name">${t.name}</span>
-                <span class="t-price">${Number(t.price).toLocaleString('ru-RU')} ₽</span>
-            </div>
-        `).join('');
-    }
-
-    function openTariffModal() {
-        document.getElementById('tariffModalBody').innerHTML = state.tariffs.map((t, i) => `
-            <div class="form-row" style="margin-bottom: 10px;">
-                <div style="flex: 2;">
-                    <label style="font-size:11px; color:#64748b; display:block; margin-bottom:2px;">Категория ${i + 1}</label>
-                    <input type="text" id="tName_${i}" value="${t.name}">
-                </div>
-                <div style="flex: 1;">
-                    <label style="font-size:11px; color:#64748b; display:block; margin-bottom:2px;">Цена (₽)</label>
-                    <input type="number" id="tPrice_${i}" value="${t.price}">
-                </div>
-            </div>
-        `).join('');
-        document.getElementById('tariffModal').classList.remove('hidden');
-    }
-
-    function saveTariffs() {
-        const updated = [];
-        for (let i = 0; i < 4; i++) {
-            const name = document.getElementById(`tName_${i}`).value.trim() || `Категория ${i + 1}`;
-            const price = parseFloat(document.getElementById(`tPrice_${i}`).value) || 0;
-            updated.push({ name, price });
-        }
-        state.tariffs = updated;
-        selectedTariffIdx = null;
-        closeModal('tariffModal');
-        save();
-    }
-
-    function switchTab(tab, btn) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-daily').classList.add('hidden');
-        document.getElementById('tab-monthly').classList.add('hidden');
-        document.getElementById('tab-expenses').classList.add('hidden');
-        document.getElementById('tab-' + tab).classList.remove('hidden');
-    }
-
-    function addDaily() {
-        const plate = document.getElementById('dPlate').value.trim().toUpperCase();
-        const phone = document.getElementById('dPhone').value.trim();
-        const amount = parseFloat(document.getElementById('dAmount').value);
-        const payType = document.getElementById('dPayType').value;
-        const note = document.getElementById('dNote').value.trim();
-
-        if (!plate || isNaN(amount) || amount <= 0) {
-            alert('Укажите номер машины и сумму оплаты');
-            return;
-        }
-
-        const id = Date.now();
-        const date = nowStr();
-        const opTitle = `Разовая: ${plate}${phone ? ' (тел: ' + phone + ')' : ''}${note ? ' [' + note + ']' : ''}`;
-
-        state.daily.unshift({ id, plate, phone, amount, payType, note, date });
-        state.ops.unshift({ id, linkedType: 'daily', type: 'in', title: opTitle, amount, payType, date });
-
-        document.getElementById('dPlate').value = '';
-        document.getElementById('dPhone').value = '';
-        document.getElementById('dAmount').value = '';
-        document.getElementById('dNote').value = '';
-        selectedTariffIdx = null;
-        save();
-    }
-
-    function addMonthly() {
-        const plate = document.getElementById('mPlate').value.trim().toUpperCase();
-        const owner = document.getElementById('mOwner').value.trim();
-        const amount = parseFloat(document.getElementById('mAmount').value);
-        const payType = document.getElementById('mPayType').value;
-        const paidUntil = document.getElementById('mPaidUntil').value;
-
-        if (!plate || isNaN(amount) || amount <= 0 || !paidUntil) {
-            alert('Заполните госномер, сумму и дату окончания оплаты');
-            return;
-        }
-
-        const id = Date.now();
-        const date = nowStr();
-        state.monthly.unshift({ id, plate, owner, amount, payType, paidUntil });
-        state.ops.unshift({ id, linkedType: 'monthly', type: 'in', title: `Абонемент (месяц): ${plate}${owner ? ' — ' + owner : ''}`, amount, payType, date });
-
-        document.getElementById('mPlate').value = '';
-        document.getElementById('mOwner').value = '';
-        document.getElementById('mAmount').value = '';
-        document.getElementById('mPaidUntil').value = todayPlusMonth();
-        save();
-    }
-
-    function renewMonthly(id) {
-        const item = state.monthly.find(m => m.id === id);
-        if (!item) return;
-
-        const baseDate = new Date(item.paidUntil) > new Date() ? new Date(item.paidUntil) : new Date();
-        baseDate.setMonth(baseDate.getMonth() + 1);
-        item.paidUntil = baseDate.toISOString().split('T')[0];
-
-        state.ops.unshift({
-            id: Date.now(),
-            linkedType: 'renew',
-            type: 'in',
-            title: `Продление (месяц): ${item.plate}`,
-            amount: item.amount,
-            payType: item.payType,
-            date: nowStr()
-        });
-        save();
-    }
-
-    function addExpense() {
-        const title = document.getElementById('eTitle').value.trim();
-        const amount = parseFloat(document.getElementById('eAmount').value);
-        const payType = document.getElementById('ePayType').value;
-
-        if (!title || isNaN(amount) || amount <= 0) {
-            alert('Укажите название и сумму расхода');
-            return;
-        }
-
-        state.ops.unshift({ id: Date.now(), linkedType: 'expense', type: 'out', title, amount, payType, date: nowStr() });
-        document.getElementById('eTitle').value = '';
-        document.getElementById('eAmount').value = '';
-        save();
-    }
-
-    function openEdit(kind, id) {
-        editContext = { kind, id };
-        const body = document.getElementById('modalBody');
-        const titleEl = document.getElementById('modalTitle');
-
-        if (kind === 'daily') {
-            const item = state.daily.find(d => d.id === id);
-            if (!item) return;
-            titleEl.innerText = 'Редактировать разовую машину';
-            body.innerHTML = `
-                <div class="modal-field"><label>Госномер</label><input type="text" id="edPlate" value="${item.plate}"></div>
-                <div class="modal-field"><label>Номер телефона</label><input type="tel" id="edPhone" value="${item.phone || ''}"></div>
-                <div class="modal-field"><label>Сумма (₽)</label><input type="number" id="edAmount" value="${item.amount}"></div>
-                <div class="modal-field"><label>Способ оплаты</label>
-                    <select id="edPayType">
-                        <option value="cash" ${item.payType === 'cash' ? 'selected' : ''}>💵 Наличные</option>
-                        <option value="card" ${item.payType === 'card' ? 'selected' : ''}>💳 Безналичные</option>
-                    </select>
-                </div>
-                <div class="modal-field"><label>Категория / примечание</label><input type="text" id="edNote" value="${item.note || ''}"></div>
-            `;
-        } else if (kind === 'monthly') {
-            const item = state.monthly.find(m => m.id === id);
-            if (!item) return;
-            titleEl.innerText = 'Редактировать постоянного клиента';
-            body.innerHTML = `
-                <div class="modal-field"><label>Госномер</label><input type="text" id="emPlate" value="${item.plate}"></div>
-                <div class="modal-field"><label>Имя / Телефон</label><input type="text" id="emOwner" value="${item.owner || ''}"></div>
-                <div class="modal-field"><label>Тариф за месяц (₽)</label><input type="number" id="emAmount" value="${item.amount}"></div>
-                <div class="modal-field"><label>Способ оплаты</label>
-                    <select id="emPayType">
-                        <option value="cash" ${item.payType === 'cash' ? 'selected' : ''}>💵 Наличные</option>
-                        <option value="card" ${item.payType === 'card' ? 'selected' : ''}>💳 Безналичные</option>
-                    </select>
-                </div>
-                <div class="modal-field"><label>Оплачено до</label><input type="date" id="emPaidUntil" value="${item.paidUntil}"></div>
-            `;
-        } else if (kind === 'op') {
-            const op = state.ops.find(o => o.id === id);
-            if (!op) return;
-            titleEl.innerText = 'Редактировать операцию в кассе';
-            body.innerHTML = `
-                <div class="modal-field"><label>Описание операции</label><input type="text" id="eoTitle" value="${op.title}"></div>
-                <div class="modal-field"><label>Сумма (₽)</label><input type="number" id="eoAmount" value="${op.amount}"></div>
-                <div class="modal-field"><label>Счёт</label>
-                    <select id="eoPayType">
-                        <option value="cash" ${op.payType === 'cash' ? 'selected' : ''}>💵 Наличные</option>
-                        <option value="card" ${op.payType === 'card' ? 'selected' : ''}>💳 Безналичные</option>
-                    </select>
-                </div>
-            `;
-        }
-
-        document.getElementById('editModal').classList.remove('hidden');
-    }
-
-    function saveEdit() {
-        if (!editContext) return;
-        const { kind, id } = editContext;
-
-        if (kind === 'daily') {
-            const item = state.daily.find(d => d.id === id);
-            const plate = document.getElementById('edPlate').value.trim().toUpperCase();
-            const phone = document.getElementById('edPhone').value.trim();
-            const amount = parseFloat(document.getElementById('edAmount').value);
-            const payType = document.getElementById('edPayType').value;
-            const note = document.getElementById('edNote').value.trim();
-            if (!plate || isNaN(amount) || amount <= 0) return alert('Проверьте номер и сумму');
-
-            item.plate = plate;
-            item.phone = phone;
-            item.amount = amount;
-            item.payType = payType;
-            item.note = note;
-
-            const linkedOp = state.ops.find(o => o.id === id && o.linkedType === 'daily');
-            if (linkedOp) {
-                linkedOp.title = `Разовая: ${plate}${phone ? ' (тел: ' + phone + ')' : ''}${note ? ' [' + note + ']' : ''}`;
-                linkedOp.amount = amount;
-                linkedOp.payType = payType;
-            }
-        } else if (kind === 'monthly') {
-            const item = state.monthly.find(m => m.id === id);
-            const plate = document.getElementById('emPlate').value.trim().toUpperCase();
-            const owner = document.getElementById('emOwner').value.trim();
-            const amount = parseFloat(document.getElementById('emAmount').value);
-            const payType = document.getElementById('emPayType').value;
-            const paidUntil = document.getElementById('emPaidUntil').value;
-            if (!plate || isNaN(amount) || amount <= 0 || !paidUntil) return alert('Заполните все обязательные поля');
-
-            item.plate = plate;
-            item.owner = owner;
-            item.amount = amount;
-            item.payType = payType;
-            item.paidUntil = paidUntil;
-
-            const linkedOp = state.ops.find(o => o.id === id && o.linkedType === 'monthly');
-            if (linkedOp) {
-                linkedOp.title = `Абонемент (месяц): ${plate}${owner ? ' — ' + owner : ''}`;
-                linkedOp.amount = amount;
-                linkedOp.payType = payType;
-            }
-        } else if (kind === 'op') {
-            const op = state.ops.find(o => o.id === id);
-            const title = document.getElementById('eoTitle').value.trim();
-            const amount = parseFloat(document.getElementById('eoAmount').value);
-            const payType = document.getElementById('eoPayType').value;
-            if (!title || isNaN(amount) || amount <= 0) return alert('Проверьте название и сумму');
-
-            op.title = title;
-            op.amount = amount;
-            op.payType = payType;
-
-            if (op.linkedType === 'daily') {
-                const dItem = state.daily.find(d => d.id === id);
-                if (dItem) { dItem.amount = amount; dItem.payType = payType; }
-            } else if (op.linkedType === 'monthly') {
-                const mItem = state.monthly.find(m => m.id === id);
-                if (mItem) { mItem.amount = amount; mItem.payType = payType; }
-            }
-        }
-
-        closeModal('editModal');
-        save();
-    }
-
-    function closeModal(modalId) {
-        document.getElementById(modalId).classList.add('hidden');
-        if (modalId === 'editModal') editContext = null;
-    }
-
-    function closeModalOnBg(e, modalId) {
-        if (e.target.id === modalId) closeModal(modalId);
-    }
-
-    function deleteDaily(id) {
-        if (!confirm('Удалить запись о машине и её оплату из кассы?')) return;
-        state.daily = state.daily.filter(d => d.id !== id);
-        state.ops = state.ops.filter(o => !(o.id === id && o.linkedType === 'daily'));
-        save();
-    }
-
-    function deleteMonthly(id) {
-        if (!confirm('Удалить постоянного клиента из базы?')) return;
-        state.monthly = state.monthly.filter(m => m.id !== id);
-        save();
-    }
-
-    function deleteOp(id) {
-        if (!confirm('Удалить эту финансовую операцию?')) return;
-        state.ops = state.ops.filter(o => o.id !== id);
-        save();
-    }
-
-    function clearAllData() {
-        if (confirm('Точно очистить всю базу стоянки и кассу?')) {
-            state = { daily: [], monthly: [], ops: [], tariffs: state.tariffs };
-            save();
-        }
-    }
-
-    function fmt(num) {
-        return num.toLocaleString('ru-RU') + ' ₽';
-    }
-
-    function render() {
-        renderTariffButtons();
-
-        let cashIn = 0, cashOut = 0, cardIn = 0, cardOut = 0;
-        state.ops.forEach(o => {
-            if (o.type === 'in' && o.payType === 'cash') cashIn += o.amount;
-            if (o.type === 'out' && o.payType === 'cash') cashOut += o.amount;
-            if (o.type === 'in' && o.payType === 'card') cardIn += o.amount;
-            if (o.type === 'out' && o.payType === 'card') cardOut += o.amount;
-        });
-
-        const cashBal = cashIn - cashOut;
-        const cardBal = cardIn - cardOut;
-
-        document.getElementById('cashIn').innerText = fmt(cashIn);
-        document.getElementById('cashOut').innerText = fmt(cashOut);
-        document.getElementById('cashBal').innerText = fmt(cashBal);
-        document.getElementById('cardIn').innerText = fmt(cardIn);
-        document.getElementById('cardOut').innerText = fmt(cardOut);
-        document.getElementById('cardBal').innerText = fmt(cardBal);
-        document.getElementById('totalBal').innerText = fmt(cashBal + cardBal);
-
-        const qDaily = document.getElementById('searchDaily').value.trim().toLowerCase();
-        const filteredDaily = state.daily.filter(d =>
-            d.plate.toLowerCase().includes(qDaily) || (d.phone && d.phone.toLowerCase().includes(qDaily))
-        );
-        document.getElementById('dailyCount').innerText = state.daily.length;
-        document.getElementById('dailyList').innerHTML = filteredDaily.length ? filteredDaily.map(d => `
-            <div class="item-row">
-                <div class="item-main">
-                    <div class="item-plate">${d.plate} — ${fmt(d.amount)}
-                        <span class="badge ${d.payType === 'cash' ? 'badge-cash' : 'badge-card'}">${d.payType === 'cash' ? 'Нал' : 'Безнал'}</span>
-                        ${d.note ? `<span class="badge badge-cat">${d.note}</span>` : ''}
-                    </div>
-                    <div class="item-sub">
-                        ${d.phone ? `📞 <a class="phone-link" href="tel:${d.phone}">${d.phone}</a> • ` : ''}${d.date}
-                    </div>
-                </div>
-                <div class="actions">
-                    <button class="btn-edit" title="Редактировать" onclick="openEdit('daily', ${d.id})">✏️</button>
-                    <button class="btn-del" title="Удалить" onclick="deleteDaily(${d.id})">✕</button>
-                </div>
-            </div>
-        `).join('') : '<div class="empty">Записей пока нет</div>';
-
-        const qMonthly = document.getElementById('searchMonthly').value.trim().toLowerCase();
-        const filteredMonthly = state.monthly.filter(m =>
-            m.plate.toLowerCase().includes(qMonthly) || (m.owner && m.owner.toLowerCase().includes(qMonthly))
-        );
-        document.getElementById('monthlyCount').innerText = state.monthly.length;
-        const today = new Date().toISOString().split('T')[0];
-
-        document.getElementById('monthlyList').innerHTML = filteredMonthly.length ? filteredMonthly.map(m => {
-            const isExpired = m.paidUntil < today;
-            const dateFormatted = m.paidUntil.split('-').reverse().join('.');
-            return `
-            <div class="item-row">
-                <div class="item-main">
-                    <div class="item-plate">${m.plate} — ${fmt(m.amount)}/мес
-                        <span class="badge ${isExpired ? 'badge-exp' : 'badge-ok'}">${isExpired ? 'Просрочен' : 'Активен'} до ${dateFormatted}</span>
-                    </div>
-                    <div class="item-sub">${m.owner || 'Без имени'} • Оплата: ${m.payType === 'cash' ? 'Нал' : 'Безнал'}</div>
-                </div>
-                <div class="actions">
-                    <button class="btn btn-green btn-sm" onclick="renewMonthly(${m.id})">+ Месяц</button>
-                    <button class="btn-edit" title="Редактировать" onclick="openEdit('monthly', ${m.id})">✏️</button>
-                    <button class="btn-del" title="Удалить" onclick="deleteMonthly(${m.id})">✕</button>
-                </div>
-            </div>
-        `}).join('') : '<div class="empty">Постоянных клиентов пока нет</div>';
-
-        document.getElementById('opsList').innerHTML = state.ops.length ? state.ops.map(o => `
-            <div class="item-row">
-                <div class="item-main">
-                    <div class="item-plate" style="color: ${o.type === 'in' ? '#16a34a' : '#dc2626'}">
-                        ${o.type === 'in' ? '+' : '−'} ${fmt(o.amount)}
-                        <span class="badge ${o.payType === 'cash' ? 'badge-cash' : 'badge-card'}">${o.payType === 'cash' ? 'Нал' : 'Безнал'}</span>
-                    </div>
-                    <div class="item-sub">${o.title} • ${o.date}</div>
-                </div>
-                <div class="actions">
-                    <button class="btn-edit" title="Редактировать" onclick="openEdit('op', ${o.id})">✏️</button>
-                    <button class="btn-del" title="Удалить" onclick="deleteOp(${o.id})">✕</button>
-                </div>
-            </div>
-        `).join('') : '<div class="empty">Операций пока нет</div>';
-    }
-
-    render();
+function nw(){return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function togAdm(){
+  if(adm){adm=false;}else{var p=prompt("Пароль администратора (по умолчанию 1234):");if(p===String(st.pin||"1234")||p==="1234")adm=true;else if(p!==null)return alert("Неверный пароль!");}
+  var b=document.getElementById('bMod');b.textContent=adm?'🔓 Админ':'🔒 Охрана';b.className='pill '+(adm?'adm':'grd');
+  ['bPin','bTf','cExp','bRst'].forEach(function(id){document.getElementById(id).classList.toggle('lk',!adm);});rnd();
+}
+function chPin(){var p=prompt("Новый пароль (от 4 символов):");if(p&&p.trim().length>=4){st.pin=p.trim();alert("Пароль изменён!");sv();}}
+function tab(id,b){document.querySelectorAll('.tb,.sec').forEach(function(x){x.classList.remove('act');});b.classList.add('act');document.getElementById('t-'+id).classList.add('act');}
+function sP(s,t,b){pay[s]=t;b.parentElement.querySelectorAll('.pb').forEach(function(x){x.classList.remove('act');});b.classList.add('act');}
+function addO(){
+  var pl=document.getElementById('oPl').value.trim()||'Без номера',am=Number(document.getElementById('oAm').value);
+  if(!am||am<=0)return alert("Укажите сумму!");var id=Date.now();
+  st.o.unshift({id:id,pl:pl,am:am,mt:pay.o,tm:nw()});st.t.unshift({id:id,tp:'in',tt:'Разовая: '+pl,am:am,mt:pay.o,tm:nw()});
+  document.getElementById('oPl').value='';document.getElementById('oAm').value='';sv();
+}
+function outO(id){st.o=st.o.filter(function(x){return x.id!==id;});sv();}
+function addR(){
+  var pl=document.getElementById('rPl').value.trim(),un=document.getElementById('rUn').value,am=Number(document.getElementById('rAm').value);
+  if(!pl||!am)return alert("Введите номер и сумму!");var id=Date.now();
+  st.r.unshift({id:id,pl:pl,un:un,am:am});st.t.unshift({id:id,tp:'in',tt:'Абонемент: '+pl,am:am,mt:pay.r,tm:nw()});
+  document.getElementById('rPl').value='';document.getElementById('rAm').value='';sv();
+}
+function addE(){
+  var tt=document.getElementById('eTt').value.trim()||'Расход',am=Number(document.getElementById('eAm').value);
+  if(!am||am<=0)return alert("Укажите сумму!");
+  st.t.unshift({id:Date.now(),tp:'out',tt:tt,am:am,mt:pay.e,tm:nw()});document.getElementById('eTt').value='';document.getElementById('eAm').value='';sv();
+}
+function edItem(id){
+  var x=st.t.find(function(i){return i.id===id;});if(!x)return;
+  var nt=prompt("Название операции:",x.tt);if(nt===null)return;
+  var na=prompt("Сумма (₽):",x.am);if(na===null)return;
+  x.tt=nt.trim()||x.tt;x.am=Number(na)||x.am;sv();
+}
+function delT(id){if(confirm("Удалить запись?")){st.t=st.t.filter(function(x){return x.id!==id;});sv();}}
+function delR(id){if(confirm("Удалить клиента?")){st.r=st.r.filter(function(x){return x.id!==id;});sv();}}
+function edTf(){st.tf.forEach(function(x){var p=prompt("Тариф "+x.n+" (₽):",x.p);if(p!==null)x.p=Number(p)||0;});sv();}
+function rst(){if(confirm("Сбросить ВСЮ кассу и списки?")){st.o=[];st.r=[];st.t=[];sv();}}
+function rnd(){
+  var cI=0,cO=0,kI=0,kO=0;
+  st.t.forEach(function(x){
+    if(x.tp==='in'&&x.mt==='cash')cI+=x.am;if(x.tp==='out'&&x.mt==='cash')cO+=x.am;
+    if(x.tp==='in'&&x.mt==='card')kI+=x.am;if(x.tp==='out'&&x.mt==='card')kO+=x.am;
+  });
+  document.getElementById('cI').textContent=cI+' ₽';document.getElementById('cO').textContent=cO+' ₽';document.getElementById('cB').textContent=(cI-cO)+' ₽';
+  document.getElementById('kI').textContent=kI+' ₽';document.getElementById('kO').textContent=kO+' ₽';document.getElementById('kB').textContent=(kI-kO)+' ₽';
+  document.getElementById('tB').textContent=(cI-cO+kI-kO)+' ₽';
+  document.getElementById('tfB').innerHTML=st.tf.map(function(x){return '<button type="button" class="tfb" onclick="document.getElementById(\'oAm\').value='+x.p+'">'+x.n+': <b>'+x.p+' ₽</b></button>';}).join('');
+  document.getElementById('oCnt').textContent=st.o.length;
+  document.getElementById('lO').innerHTML=st.o.map(function(c){return '<div class="it"><div><strong>'+c.pl+'</strong> ('+(c.mt==='cash'?'Нал':'Безнал')+')<br><small>'+c.tm+' · '+c.am+' ₽</small></div><button type="button" class="bsm" style="background:#fee2e2;color:#dc2626" onclick="outO('+c.id+')">Выехала</button></div>';}).join('')||'<small>Машин нет</small>';
+  document.getElementById('rCnt').textContent=st.r.length;
+  document.getElementById('lR').innerHTML=st.r.map(function(c){return '<div class="it"><div><strong>'+c.pl+'</strong><br><small>До: '+(c.un||'—')+' · '+c.am+' ₽</small></div>'+(adm?'<button type="button" class="bsm" style="color:red" onclick="delR('+c.id+')">✕</button>':'')+'</div>';}).join('')||'<small>Пусто</small>';
+  document.getElementById('lT').innerHTML=st.t.map(function(x){return '<div class="it"><div style="flex:1"><strong style="color:'+(x.tp==='in'?'#16a34a':'#dc2626')+'">'+(x.tp==='in'?'+':'−')+x.am+' ₽</strong> — '+x.tt+'<br><small>'+x.tm+' · '+(x.mt==='cash'?'Нал':'Безнал')+'</small></div>'+(adm?'<button type="button" class="bsm" onclick="edItem('+x.id+')">✎</button><button type="button" class="bsm" style="color:red" onclick="delT('+x.id+')">✕</button>':'')+'</div>';}).join('')||'<small>Операций нет</small>';
+}
+function ld(){
+  var d=document.getElementById('sDot');d.textContent='⏳';
+  var cleanUrl=FB_URL.replace(/\/+$/,"")+"/parking.json";
+  fetch(cleanUrl).then(function(r){return r.json();}).then(function(j){
+    if(j){st.pin=j.pin||"1234";st.tf=j.tf||st.tf;st.o=j.o||[];st.r=j.r||[];st.t=j.t||[];rnd();}
+    d.textContent='☁️ ОК';
+  }).catch(function(){d.textContent='⚠️ Офлайн';});
+}
+function sv(){
+  rnd();var d=document.getElementById('sDot');d.textContent='⏳';
+  var cleanUrl=FB_URL.replace(/\/+$/,"")+"/parking.json";
+  fetch(cleanUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(st)}).then(function(){d.textContent='☁️ ОК';}).catch(function(){d.textContent='⚠️ Офлайн';});
+}
+rnd();ld();setInterval(ld,5000);
 </script>
 </body>
 </html>
