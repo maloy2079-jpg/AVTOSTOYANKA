@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1e293b" />
-  <title>Учёт Автостоянки</title>
+  <meta name="theme-color" content="#0f172a" />
+  <title>Автостоянка — Учёт и Касса</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -13,167 +13,164 @@
       --primary: #2563eb;
       --success: #16a34a;
       --danger: #dc2626;
+      --warn: #d97706;
+      --dark: #0f172a;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 600px; padding-bottom: 50px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 20px; margin: 0; }
-    .sync-badge { font-size: 12px; padding: 5px 10px; border-radius: 20px; background: #e2e8f0; font-weight: 600; cursor: pointer; }
-    .sync-badge.ok { background: #dcfce7; color: #166534; }
-    .sync-badge.loading { background: #fef9c3; color: #854d0e; }
-    .sync-badge.err { background: #fee2e2; color: #991b1b; }
+    body { margin: 0 auto; padding: 14px; background: var(--bg); color: var(--text); max-width: 640px; padding-bottom: 60px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); margin-bottom: 14px; }
-    .card-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-    .stat-row { display: flex; justify-content: space-between; font-size: 14px; margin: 4px 0; }
-    .stat-total { font-size: 17px; font-weight: 800; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
-    .total-banner { background: #1e293b; color: #fff; text-align: center; padding: 14px; border-radius: 14px; font-size: 16px; margin-bottom: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    h1 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 16px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
-    .tab-btn { border: none; background: transparent; padding: 10px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .badge-pill { font-size: 12px; padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border); background: #fff; font-weight: 600; cursor: pointer; }
+    .badge-pill.admin { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .badge-pill.guard { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .sync-dot { font-size: 12px; padding: 6px 10px; border-radius: 20px; background: #e2e8f0; font-weight: 600; cursor: pointer; }
+    .sync-dot.ok { background: #dcfce7; color: #166534; }
+    .sync-dot.err { background: #fee2e2; color: #991b1b; }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .stat-card.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-card.dark .stat-label { color: #94a3b8; }
+    .stat-val { font-size: 18px; font-weight: 800; margin: 4px 0; }
+    .stat-sub { font-size: 11px; color: var(--muted); }
+    .stat-card.dark .stat-sub { color: #cbd5e1; }
+    @media (max-width: 480px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
+    .tab-btn { border: none; background: transparent; padding: 10px 4px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
     .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
     .section { display: none; }
     .section.active { display: block; }
 
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 12px; background: #fff; color: var(--text); }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 10px; background: #fff; color: var(--text); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
     .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .tariff-btn { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-weight: 600; font-size: 13px; cursor: pointer; text-align: left; }
 
-    .pay-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .pay-btn { padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
-    .pay-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .pay-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .pay-btn { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .pay-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
 
-    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; background: var(--primary); }
+    .filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .flt-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .flt-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; background: var(--primary); }
     .btn-success { background: var(--success); }
     .btn-danger { background: var(--danger); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-sm.out { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .btn-sm.del { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
 
-    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 8px; }
-    .list-item:last-child { border-bottom: none; }
-    .badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #e2e8f0; margin-left: 4px; }
-    .del-btn { background: #fee2e2; color: var(--danger); border: none; padding: 7px 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; font-size: 14px; }
+    .item:last-child { border-bottom: none; }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 700; display: inline-block; }
+    .tag.parked { background: #dbeafe; color: #1e40af; }
+    .tag.overdue { background: #fee2e2; color: #991b1b; }
+    .tag.left { background: #f1f5f9; color: #475569; }
+    .admin-only.locked { display: none !important; }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
+    .modal-box h3 { margin-top: 0; font-size: 18px; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>🅿 Учёт Автостоянки</h1>
-    <div id="syncStatus" class="sync-badge" onclick="loadFromCloud()">🔄 Обновить</div>
+    <h1>🅿 Автостоянка</h1>
+    <div class="hdr-actions">
+      <button type="button" id="btnChangePin" class="badge-pill admin-only locked" onclick="openModal('pinChangeModal')">Сменить PIN</button>
+      <button type="button" id="btnMode" class="badge-pill guard" onclick="toggleMode()">🔒 Режим охраны</button>
+      <span id="syncDot" class="sync-dot" onclick="loadCloud()">🔄</span>
+    </div>
   </header>
 
-  <div class="grid-2">
-    <div class="card" style="margin:0">
-      <div class="card-title">💵 НАЛИЧНЫЕ</div>
-      <div class="stat-row"><span>Приход:</span><span id="cashIn">0 ₽</span></div>
-      <div class="stat-row"><span>Расход:</span><span id="cashOut">0 ₽</span></div>
-      <div class="stat-total">В кассе: <span id="cashBal">0 ₽</span></div>
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="stat-label">Наличные (остаток)</div>
+      <div class="stat-val" id="cashBal">0 ₽</div>
+      <div class="stat-sub">Приход: <span id="cashIn">0 ₽</span> · Расход: <span id="cashOut">0 ₽</span></div>
     </div>
-    <div class="card" style="margin:0">
-      <div class="card-title">💳 БЕЗНАЛИЧНЫЕ</div>
-      <div class="stat-row"><span>Приход:</span><span id="cardIn">0 ₽</span></div>
-      <div class="stat-row"><span>Расход:</span><span id="cardOut">0 ₽</span></div>
-      <div class="stat-total">На счёте: <span id="cardBal">0 ₽</span></div>
+    <div class="stat-card">
+      <div class="stat-label">Безнал (остаток)</div>
+      <div class="stat-val" id="cardBal">0 ₽</div>
+      <div class="stat-sub">Приход: <span id="cardIn">0 ₽</span> · Расход: <span id="cardOut">0 ₽</span></div>
     </div>
-  </div>
-
-  <div class="total-banner">
-    Общий остаток: <strong id="totalBal">0 ₽</strong>
+    <div class="stat-card dark">
+      <div class="stat-label">Всего в кассе / На месте</div>
+      <div class="stat-val" id="totalBal">0 ₽</div>
+      <div class="stat-sub">На стоянке: <strong id="parkedCount">0</strong> авто</div>
+    </div>
   </div>
 
   <div class="tabs">
-    <button type="button" class="tab-btn active" onclick="switchTab('once', this)">🚗 Разовые</button>
-    <button type="button" class="tab-btn" onclick="switchTab('regular', this)">📅 Постоянные</button>
-    <button type="button" class="tab-btn" onclick="switchTab('expense', this)">💸 Расходы</button>
+    <button type="button" class="tab-btn active" onclick="switchTab('once', this)">Разовые</button>
+    <button type="button" class="tab-btn" onclick="switchTab('regular', this)">Постоянные</button>
+    <button type="button" class="tab-btn" onclick="switchTab('cash', this)">Касса и Отчёт</button>
+    <button type="button" class="tab-btn" onclick="switchTab('log', this)">Журнал</button>
   </div>
 
+  <!-- РАЗОВЫЕ -->
   <div id="tab-once" class="section active">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong>Разовая машина</strong>
-        <button type="button" class="btn-outline" onclick="openTariffModal()">⚙ Тарифы</button>
+      <div class="card-hdr">
+        <label style="margin:0">Быстрый выбор тарифа (за 1 сутки):</label>
+        <button type="button" class="btn-sm admin-only locked" onclick="openTariffModal()">⚙ Настроить цены</button>
       </div>
-      <div class="tariffs" id="tariffButtons"></div>
-      <input type="text" id="oncePlate" placeholder="Госномер или марка авто" />
-      <input type="number" id="onceAmount" placeholder="Сумма (₽)" inputmode="numeric" />
+      <div class="tariffs" id="tariffBtns"></div>
+
+      <div class="row-2">
+        <div>
+          <label>Госномер автомобиля *</label>
+          <input type="text" id="oncePlate" placeholder="А123ВС 75" />
+        </div>
+        <div>
+          <label>Телефон водителя</label>
+          <input type="tel" id="oncePhone" placeholder="+7..." />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Тариф за сутки (₽) *</label>
+          <input type="number" id="onceRate" placeholder="200" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Оплачено суток *</label>
+          <input type="number" id="onceDays" value="1" min="1" inputmode="numeric" />
+        </div>
+      </div>
+
+      <label>Способ оплаты</label>
       <div class="pay-switch">
-        <button type="button" class="pay-btn active" onclick="selectPay('once', 'cash', this)">💵 Наличные</button>
-        <button type="button" class="pay-btn" onclick="selectPay('once', 'card', this)">💳 Безнал</button>
+        <button type="button" class="pay-btn active" onclick="setPay('once','cash',this)">Наличные</button>
+        <button type="button" class="pay-btn" onclick="setPay('once','card',this)">Безнал</button>
       </div>
-      <button type="button" class="btn btn-success" onclick="addOnceCar()">+ Записать машину</button>
+
+      <label>Примечание / категория</label>
+      <input type="text" id="onceNote" placeholder="Марка авто или комментарий" />
+
+      <button type="button" class="btn btn-success" onclick="addOnce()">+ Принять автомобиль</button>
     </div>
 
     <div class="card">
-      <strong>На стоянке (<span id="onceCount">0</span>)</strong>
-      <div id="onceList" style="margin-top:10px;"></div>
-    </div>
-  </div>
-
-  <div id="tab-regular" class="section">
-    <div class="card">
-      <strong style="display:block; margin-bottom:10px;">Постоянный клиент (Месяц)</strong>
-      <input type="text" id="regPlate" placeholder="Госномер и марка" />
-      <input type="text" id="regPhone" placeholder="Телефон или имя" />
-      <label>Оплачено до:</label>
-      <input type="date" id="regUntil" />
-      <input type="number" id="regAmount" placeholder="Сумма оплаты (₽)" inputmode="numeric" />
-      <div class="pay-switch">
-        <button type="button" class="pay-btn active" onclick="selectPay('reg', 'cash', this)">💵 Наличные</button>
-        <button type="button" class="pay-btn" onclick="selectPay('reg', 'card', this)">💳 Безнал</button>
+      <div class="card-hdr"><strong>Список разовых машин</strong></div>
+      <div class="filters">
+        <button type="button" class="flt-btn active" onclick="setFilter('all', this)">Все</button>
+        <button type="button" class="flt-btn" onclick="setFilter('parked', this)">На стоянке</button>
+        <button type="button" class="flt-btn" onclick="setFilter('overdue', this)">Просрочено</button>
+        <button type="button" class="flt-btn" onclick="setFilter('left', this)">Выехали</button>
       </div>
-      <button type="button" class="btn" onclick="addRegularClient()">+ Добавить клиента</button>
-    </div>
-
-    <div class="card">
-      <strong>База постоянных (<span id="regCount">0</span>)</strong>
-      <div id="regList" style="margin-top:10px;"></div>
-    </div>
-  </div>
-
-  <div id="tab-expense" class="section">
-    <div class="card">
-      <strong style="display:block; margin-bottom:10px;">Внести расход</strong>
-      <input type="text" id="expDesc" placeholder="На что потрачено" />
-      <input type="number" id="expAmount" placeholder="Сумма расхода (₽)" inputmode="numeric" />
-      <div class="pay-switch">
-        <button type="button" class="pay-btn active" onclick="selectPay('exp', 'cash', this)">💵 Из наличных</button>
-        <button type="button" class="pay-btn" onclick="selectPay('exp', 'card', this)">💳 С безнала</button>
-      </div>
-      <button type="button" class="btn btn-danger" onclick="addExpense()">− Списать расход</button>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong>История операций</strong>
-        <button type="button" class="btn-outline" style="color:var(--danger)" onclick="resetAll()">Сбросить всё</button>
-      </div>
-      <div id="historyList"></div>
-    </div>
-  </div>
-
-  <div class="modal" id="tariffModal">
-    <div class="modal-box">
-      <h3 style="margin-top:0">Настройка тарифов</h3>
-      <div id="tariffInputs"></div>
-      <div class="grid-2" style="margin-top:12px;">
-        <button type="button" class="btn-outline" onclick="closeTariffModal()">Отмена</button>
-        <button type="button" class="btn" onclick="saveTariffs()">Сохранить</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="editModal">
-    <div class="modal-box">
-      <h3 style="margin-top:0">Редактировать запись</h3>
-      <input type="text" id="editTitle" placeholder="Название / Госномер" />
-      <input type="number" id="editAmount" placeholder="Сумма (₽)" inputmode="numeric" />
-      <div class="grid-2" style="margin-top:12px;">
-        <button type="button" class="btn-outline" onclick="closeEditModal()">Отмена</button>
