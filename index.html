@@ -13,7 +13,6 @@
       --primary: #2563eb;
       --success: #16a34a;
       --danger: #dc2626;
-      --warn: #d97706;
       --dark: #0f172a;
       --text: #0f172a;
       --muted: #64748b;
@@ -52,7 +51,7 @@
     .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 10px; background: #fff; color: var(--text); }
+    input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 10px; background: #fff; color: var(--text); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -123,7 +122,6 @@
     <button type="button" class="tab-btn" onclick="switchTab('log', this)">Журнал</button>
   </div>
 
-  <!-- РАЗОВЫЕ -->
   <div id="tab-once" class="section active">
     <div class="card">
       <div class="card-hdr">
@@ -174,3 +172,9 @@
         <button type="button" class="flt-btn" onclick="setFilter('overdue', this)">Просрочено</button>
         <button type="button" class="flt-btn" onclick="setFilter('left', this)">Выехали</button>
       </div>
+      <div id="onceList"></div>
+    </div>
+  </div>
+
+  <div id="tab-regular" class="section">
+    <div class="card">
