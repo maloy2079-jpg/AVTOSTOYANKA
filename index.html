@@ -130,37 +130,13 @@
         <button type="button" id="btnEditTariffs" class="btn-sm locked" onclick="openTariffModal()">⚙ Настроить цены</button>
       </div>
       <div class="tariffs" id="tariffBtns"></div>
-
-      <div class="row-2">
-        <div>
-          <label>Госномер автомобиля *</label>
-          <input type="text" id="oncePlate" placeholder="А123ВС 75" />
-        </div>
-        <div>
-          <label>Телефон водителя</label>
-          <input type="tel" id="oncePhone" placeholder="+7..." />
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label>Тариф за сутки (₽) *</label>
-          <input type="number" id="onceRate" placeholder="200" inputmode="numeric" />
-        </div>
-        <div>
-          <label>Оплачено суток *</label>
-          <input type="number" id="onceDays" value="1" min="1" inputmode="numeric" />
-        </div>
-      </div>
+      <div id="formOnceBox"></div>
 
       <label>Способ оплаты</label>
       <div class="pay-switch">
         <button type="button" class="pay-btn active" onclick="setPay('once','cash',this)">Наличные</button>
         <button type="button" class="pay-btn" onclick="setPay('once','card',this)">Безнал</button>
       </div>
-
-      <label>Примечание / категория</label>
-      <input type="text" id="onceNote" placeholder="Марка авто или комментарий" />
 
       <button type="button" class="btn btn-success" onclick="addOnce()">+ Принять автомобиль</button>
     </div>
@@ -181,4 +157,24 @@
   <div id="tab-regular" class="section">
     <div class="card">
       <strong style="display:block; margin-bottom:10px;">Добавить постоянного клиента (месяц)</strong>
-      <div class="row-2">
+      <div id="formRegBox"></div>
+
+      <label>Способ оплаты</label>
+      <div class="pay-switch">
+        <button type="button" class="pay-btn active" onclick="setPay('reg','cash',this)">Наличные</button>
+        <button type="button" class="pay-btn" onclick="setPay('reg','card',this)">Безнал</button>
+      </div>
+      <button type="button" class="btn" onclick="addRegular()">+ Добавить постоянного</button>
+    </div>
+
+    <div class="card">
+      <strong>База постоянных клиентов</strong>
+      <div id="regList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- КАССА И ОТЧЕТ -->
+  <div id="tab-cash" class="section">
+    <div id="expenseCard" class="card locked">
+      <strong style="display:block; margin-bottom:10px;">Внести расход</strong>
+      <div id="formExpBox"></div>
