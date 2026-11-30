@@ -22,7 +22,7 @@
     body { margin: 0 auto; padding: 14px; background: var(--bg); color: var(--text); max-width: 640px; padding-bottom: 60px; }
 
     header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    h1 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 6px; }
+    h1 { font-size: 21px; margin: 0; }
     .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .badge-pill { font-size: 12px; padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border); background: #fff; font-weight: 600; cursor: pointer; }
@@ -33,7 +33,7 @@
     .sync-dot.err { background: #fee2e2; color: #991b1b; }
 
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .stat-card { background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .stat-card { background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
     .stat-card.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
     .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .stat-card.dark .stat-label { color: #94a3b8; }
@@ -48,7 +48,7 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
     input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 10px; background: #fff; color: var(--text); }
@@ -78,9 +78,9 @@
     .tag.parked { background: #dbeafe; color: #1e40af; }
     .tag.overdue { background: #fee2e2; color: #991b1b; }
     .tag.left { background: #f1f5f9; color: #475569; }
-    .admin-only.locked { display: none !important; }
+    .locked { display: none !important; }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
     .modal-box h3 { margin-top: 0; font-size: 18px; }
@@ -91,7 +91,7 @@
   <header>
     <h1>🅿 Автостоянка</h1>
     <div class="hdr-actions">
-      <button type="button" id="btnChangePin" class="badge-pill admin-only locked" onclick="openModal('pinChangeModal')">Сменить PIN</button>
+      <button type="button" id="btnChangePin" class="badge-pill locked" onclick="openM('pinChangeModal')">Сменить PIN</button>
       <button type="button" id="btnMode" class="badge-pill guard" onclick="toggleMode()">🔒 Режим охраны</button>
       <span id="syncDot" class="sync-dot" onclick="loadCloud()">🔄</span>
     </div>
@@ -127,7 +127,7 @@
     <div class="card">
       <div class="card-hdr">
         <label style="margin:0">Быстрый выбор тарифа (за 1 сутки):</label>
-        <button type="button" class="btn-sm admin-only locked" onclick="openTariffModal()">⚙ Настроить цены</button>
+        <button type="button" id="btnEditTariffs" class="btn-sm locked" onclick="openTariffModal()">⚙ Настроить цены</button>
       </div>
       <div class="tariffs" id="tariffBtns"></div>
 
@@ -177,3 +177,8 @@
     </div>
   </div>
 
+  <!-- ПОСТОЯННЫЕ -->
+  <div id="tab-regular" class="section">
+    <div class="card">
+      <strong style="display:block; margin-bottom:10px;">Добавить постоянного клиента (месяц)</strong>
+      <div class="row-2">
