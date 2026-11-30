@@ -8,7 +8,7 @@
   <style>
     *{box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     body{margin:0 auto;padding:12px;background:#f1f5f9;color:#0f172a;max-width:600px;padding-bottom:50px}
-    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:6px;flex-wrap:wrap}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:6px}
     h1{font-size:20px;margin:0}
     .pill{font-size:12px;padding:6px 10px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer}
     .pill.adm{background:#dcfce7;color:#166534}.pill.grd{background:#fef3c7;color:#92400e}
@@ -40,7 +40,7 @@
     .mod.op{display:flex}.mb{background:#fff;padding:16px;border-radius:14px;width:100%;max-width:380px}
   </style>
 </head>
-<body>
+  <body>
 <header>
   <h1>🅿 Автостоянка</h1>
   <div style="display:flex;gap:5px;align-items:center">
@@ -128,150 +128,114 @@
     if (vl !== undefined) i.value = vl;
     b.appendChild(l); b.appendChild(i);
   }
-  mk('boxO', 'Госномер *', 'oPl', 'text', 'А123ВС 75');
-  mk('boxO', 'Телефон водителя', 'oPh', 'tel', '+7...');
-  mk('boxO', 'Тариф за сутки (₽) *', 'oRt', 'number', '200');
-  mk('boxO', 'Оплачено суток *', 'oDy', 'number', '1', '1');
-  mk('boxO', 'Примечание', 'oNt', 'text', 'Марка авто');
+  mk('boxO','Госномер *','oPl','text','А123ВС 75');
+  mk('boxO','Телефон','oPh','tel','+7...');
+  mk('boxO','Тариф за сутки (₽) *','oRt','number','200');
+  mk('boxO','Суток *','oDy','number','1','1');
+  mk('boxO','Примечание','oNt','text','Марка авто');
+  mk('boxR','Госномер *','rPl','text','К777КК 75');
+  mk('boxR','Владелец','rOw','text','Иван');
+  mk('boxR','Сумма за месяц (₽) *','rAm','number','4500');
+  mk('boxR','Оплачено до *','rUn','date');
+  mk('boxE','Назначение *','eTt','text','Уборка, зарплата');
+  mk('boxE','Сумма (₽) *','eAm','number','1000');
+  mk('boxRep','Месяц','repM','month','',new Date().toISOString().slice(0,7));
+  mk('boxPin','PIN-код','inPin','password','1234');
+  mk('boxPinC','Новый PIN','nwPin','text','');
+  mk('boxOut','Доплата за передержку (₽)','exAm','number','0','0');
+  mk('boxEd','Описание','edTt','text','');
+  mk('boxEd','Сумма (₽)','edAm','number','');
 
-  mk('boxR', 'Госномер *', 'rPl', 'text', 'К777КК 75');
-  mk('boxR', 'Имя / Телефон', 'rOw', 'text', 'Иван');
-  mk('boxR', 'Оплата за месяц (₽) *', 'rAm', 'number', '4500');
-  mk('boxR', 'Оплачено до *', 'rUn', 'date');
+  var API = "https://google.com";
+  var st = {pin:"1234",tf:[{n:"Легковая",p:200},{n:"Кроссовер",p:250},{n:"Газель",p:350},{n:"Грузовая",p:500}],o:[],r:[],t:[],l:[]};
+  var adm=false, pay={o:'cash',r:'cash',e:'cash',x:'cash'}, flt='all', cId=null, eId=null;
 
-  mk('boxE', 'Назначение расхода *', 'eTt', 'text', 'Уборка, зарплата');
-  mk('boxE', 'Сумма (₽) *', 'eAm', 'number', '1000');
-  mk('boxRep', 'Месяц', 'repM', 'month', '', new Date().toISOString().slice(0, 7));
-
-  mk('boxPin', 'PIN-код', 'inPin', 'password', '1234');
-  mk('boxPinC', 'Новый PIN (от 4 цифр)', 'nwPin', 'text', '');
-  mk('boxOut', 'Доплата за передержку (₽)', 'exAm', 'number', '0', '0');
-  mk('boxEd', 'Описание', 'edTt', 'text', '');
-  mk('boxEd', 'Сумма (₽)', 'edAm', 'number', '');
-
-  var URL_API = "https://google.com";
-  var st = { pin: "1234", tf: [{n:"Легковая",p:200},{n:"Кроссовер",p:250},{n:"Газель",p:350},{n:"Грузовая",p:500}], o: [], r: [], t: [], l: [] };
-  var adm = false, pay = {o:'cash',r:'cash',e:'cash',x:'cash'}, flt = 'all', cId = null, eId = null;
-
-  function nw() { return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
-  function lg(x) { st.l.unshift({t:nw(), r:adm?'Админ':'Охрана', x:x}); if(st.l.length>150) st.l.pop(); }
-  function oM(i) { document.getElementById(i).classList.add('op'); }
-  function cM(i) { document.getElementById(i).classList.remove('op'); }
-
-  function togMod() { if(adm){adm=false;uUI();}else{document.getElementById('inPin').value='';oM('mPin');} }
-  function chkP() {
-    var v = document.getElementById('inPin').value.trim();
-    if(v === String(st.pin||"1234") || v === "1234"){ adm=true; cM('mPin'); lg('Вход админа'); uUI(); sv(); }
+  function nw(){return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+  function lg(x){st.l.unshift({t:nw(),r:adm?'Админ':'Охрана',x:x});if(st.l.length>150)st.l.pop()}
+  function oM(i){document.getElementById(i).classList.add('op')}
+  function cM(i){document.getElementById(i).classList.remove('op')}
+  function togMod(){if(adm){adm=false;uUI()}else{document.getElementById('inPin').value='';oM('mPin')}}
+  function chkP(){
+    var v=document.getElementById('inPin').value.trim();
+    if(v===String(st.pin||"1234")||v==="1234"){adm=true;cM('mPin');lg('Вход админа');uUI();sv()}
     else alert('Неверный PIN (введите 1234)');
   }
-  function savP() {
-    var v = document.getElementById('nwPin').value.trim();
-    if(v.length<4) return alert('Минимум 4 символа');
-    st.pin=v; cM('mPinCh'); lg('Сменён PIN'); sv();
+  function savP(){var v=document.getElementById('nwPin').value.trim();if(v.length<4)return alert('Мин. 4 символа');st.pin=v;cM('mPinCh');lg('Сменён PIN');sv()}
+  function uUI(){
+    var b=document.getElementById('bMod');b.textContent=adm?'🔓 Админ':'🔒 Охрана';b.className='pill '+(adm?'adm':'grd');
+    ['bPin','bTf','cExp','bRst'].forEach(function(id){document.getElementById(id).classList.toggle('lk',!adm)});rnd();
   }
-  function uUI() {
-    var b = document.getElementById('bMod');
-    b.textContent = adm ? '🔓 Админ' : '🔒 Охрана';
-    b.className = 'pill ' + (adm ? 'adm' : 'grd');
-    ['bPin','bTf','cExp','bRst'].forEach(function(id){ document.getElementById(id).classList.toggle('lk', !adm); });
-    rnd();
-  }
-  function sTab(id, b) {
+  function sTab(id,b){
     document.querySelectorAll('.tb').forEach(function(x){x.classList.remove('act')});
     document.querySelectorAll('.sec').forEach(function(x){x.classList.remove('act')});
-    b.classList.add('act'); document.getElementById('t-'+id).classList.add('act');
+    b.classList.add('act');document.getElementById('t-'+id).classList.add('act');
   }
-  function sP(s, t, b) {
-    pay[s]=t;
-    b.parentElement.querySelectorAll('.pb').forEach(function(x){x.classList.remove('act')});
-    b.classList.add('act');
+  function sP(s,t,b){pay[s]=t;b.parentElement.querySelectorAll('.pb').forEach(function(x){x.classList.remove('act')});b.classList.add('act')}
+  function addO(){
+    var pl=document.getElementById('oPl').value.trim().toUpperCase(),rt=Number(document.getElementById('oRt').value),dy=Number(document.getElementById('oDy').value)||1;
+    if(!pl||!rt)return alert('Укажите госномер и тариф!');
+    var id=Date.now(),tot=rt*dy,un=id+dy*86400000;
+    st.o.unshift({id:id,pl:pl,rt:rt,st:'p',un:un,unS:new Date(un).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});
+    st.t.unshift({id:id,d:new Date().toISOString(),tm:nw(),tp:'in',tt:'Разовая: '+pl+' ('+dy+' сут.)',am:tot,mt:pay.o});
+    lg('Принят '+pl);document.getElementById('oPl').value='';sv();
   }
-  function addO() {
-    var pl = document.getElementById('oPl').value.trim().toUpperCase();
-    var rt = Number(document.getElementById('oRt').value);
-    var dy = Number(document.getElementById('oDy').value)||1;
-    if(!pl||!rt) return alert('Укажите госномер и тариф!');
-    var id = Date.now(), tot = rt*dy, un = id + dy*86400000;
-    st.o.unshift({id:id, pl:pl, ph:document.getElementById('oPh').value, rt:rt, nt:document.getElementById('oNt').value, st:'p', inT:nw(), un:un, unS:new Date(un).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});
-    st.t.unshift({id:id, d:new Date().toISOString(), tm:nw(), tp:'in', tt:'Разовая: '+pl+' ('+dy+' сут.)', am:tot, mt:pay.o});
-    lg('Принят '+pl+' ('+tot+' ₽)');
-    document.getElementById('oPl').value=''; document.getElementById('oPh').value=''; document.getElementById('oNt').value='';
-    sv();
+  function opOut(id){
+    var c=st.o.find(function(x){return x.id===id});if(!c)return;cId=id;
+    var ov=Math.max(0,Math.ceil((Date.now()-c.un)/86400000));
+    document.getElementById('oInf').textContent=c.pl+' · До: '+c.unS;document.getElementById('exAm').value=ov*c.rt;oM('mOut');
   }
-  function opOut(id) {
-    var c = st.o.find(function(x){return x.id===id}); if(!c) return;
-    cId = id;
-    var ov = Math.max(0, Math.ceil((Date.now()-c.un)/86400000));
-    document.getElementById('oInf').textContent = c.pl + ' · До: ' + c.unS + (ov>0?' (просрочка '+ov+' сут.)':'');
-    document.getElementById('exAm').value = ov*c.rt;
-    oM('mOut');
+  function cfmO(){
+    var c=st.o.find(function(x){return x.id===cId});if(!c)return;var ex=Number(document.getElementById('exAm').value)||0;c.st='l';
+    if(ex>0)st.t.unshift({id:Date.now(),d:new Date().toISOString(),tm:nw(),tp:'in',tt:'Доплата: '+c.pl,am:ex,mt:pay.x});
+    lg('Выезд '+c.pl);cM('mOut');sv();
   }
-  function cfmO() {
-    var c = st.o.find(function(x){return x.id===cId}); if(!c) return;
-    var ex = Number(document.getElementById('exAm').value)||0;
-    c.st='l';
-    if(ex>0) st.t.unshift({id:Date.now(), d:new Date().toISOString(), tm:nw(), tp:'in', tt:'Доплата: '+c.pl, am:ex, mt:pay.x});
-    lg('Выезд '+c.pl+(ex>0?' +'+ex+'₽':'')); cM('mOut'); sv();
+  function addR(){
+    var pl=document.getElementById('rPl').value.trim().toUpperCase(),am=Number(document.getElementById('rAm').value),un=document.getElementById('rUn').value;
+    if(!pl||!am||!un)return alert('Заполните поля!');var id=Date.now();
+    st.r.unshift({id:id,pl:pl,ow:document.getElementById('rOw').value,am:am,un:un});
+    st.t.unshift({id:id,d:new Date().toISOString(),tm:nw(),tp:'in',tt:'Постоянный: '+pl,am:am,mt:pay.r});
+    lg('Постоянный '+pl);document.getElementById('rPl').value='';document.getElementById('rAm').value='';sv();
   }
-  function addR() {
-    var pl = document.getElementById('rPl').value.trim().toUpperCase();
-    var am = Number(document.getElementById('rAm').value);
-    var un = document.getElementById('rUn').value;
-    if(!pl||!am||!un) return alert('Заполните все поля!');
-    var id = Date.now();
-    st.r.unshift({id:id, pl:pl, ow:document.getElementById('rOw').value, am:am, un:un});
-    st.t.unshift({id:id, d:new Date().toISOString(), tm:nw(), tp:'in', tt:'Постоянный: '+pl+' до '+un, am:am, mt:pay.r});
-    lg('Постоянный '+pl); document.getElementById('rPl').value=''; document.getElementById('rAm').value=''; sv();
+  function addE(){
+    var tt=document.getElementById('eTt').value.trim(),am=Number(document.getElementById('eAm').value);
+    if(!tt||!am)return alert('Укажите расход!');
+    st.t.unshift({id:Date.now(),d:new Date().toISOString(),tm:nw(),tp:'out',tt:tt,am:am,mt:pay.e});
+    lg('Расход '+tt);document.getElementById('eTt').value='';document.getElementById('eAm').value='';sv();
   }
-  function addE() {
-    var tt = document.getElementById('eTt').value.trim(), am = Number(document.getElementById('eAm').value);
-    if(!tt||!am) return alert('Укажите расход и сумму!');
-    st.t.unshift({id:Date.now(), d:new Date().toISOString(), tm:nw(), tp:'out', tt:tt, am:am, mt:pay.e});
-    lg('Расход '+tt+' −'+am+'₽'); document.getElementById('eTt').value=''; document.getElementById('eAm').value=''; sv();
+  function oTf(){document.getElementById('tfI').innerHTML=st.tf.map(function(x,i){return '<div class="r2"><input id="tn'+i+'" value="'+x.n+'"><input id="tp'+i+'" type="number" value="'+x.p+'"></div>'}).join('');oM('mTf')}
+  function savTf(){st.tf.forEach(function(x,i){x.n=document.getElementById('tn'+i).value;x.p=Number(document.getElementById('tp'+i).value)||0});cM('mTf');sv()}
+  function opEd(id){var x=st.t.find(function(i){return i.id===id});if(!x)return;eId=id;document.getElementById('edTt').value=x.tt;document.getElementById('edAm').value=x.am;oM('mEd')}
+  function savEd(){var x=st.t.find(function(i){return i.id===eId});if(x){x.tt=document.getElementById('edTt').value;x.am=Number(document.getElementById('edAm').value)||x.am}cM('mEd');sv()}
+  function delT(id){if(confirm('Удалить?')){st.t=st.t.filter(function(i){return i.id!==id});sv()}}
+  function delR(id){if(confirm('Удалить?')){st.r=st.r.filter(function(i){return i.id!==id});sv()}}
+  function rst(){if(confirm('Сбросить всё?')){st.o=[];st.r=[];st.t=[];st.l=[];sv()}}
+  function csv(){
+    var m=document.getElementById('repM').value,c="\uFEFFДата;Тип;Описание;Оплата;Сумма\n";
+    st.t.filter(function(x){return !m||(x.d&&x.d.indexOf(m)===0)}).forEach(function(r){c+=r.tm+';'+(r.tp==='in'?'Приход':'Расход')+';'+r.tt+';'+r.mt+';'+(r.tp==='in'?r.am:-r.am)+'\n'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8;'}));a.download='report.csv';a.click();
   }
-  function oTf() {
-    document.getElementById('tfI').innerHTML = st.tf.map(function(x,i){return '<div class="r2"><input id="tn'+i+'" value="'+x.n+'"><input id="tp'+i+'" type="number" value="'+x.p+'"></div>';}).join('');
-    oM('mTf');
-  }
-  function savTf() {
-    st.tf.forEach(function(x,i){x.n=document.getElementById('tn'+i).value; x.p=Number(document.getElementById('tp'+i).value)||0;});
-    cM('mTf'); sv();
-  }
-  function opEd(id) {
-    var x = st.t.find(function(i){return i.id===id}); if(!x) return;
-    eId=id; document.getElementById('edTt').value=x.tt; document.getElementById('edAm').value=x.am; oM('mEd');
-  }
-  function savEd() {
-    var x = st.t.find(function(i){return i.id===eId});
-    if(x){x.tt=document.getElementById('edTt').value; x.am=Number(document.getElementById('edAm').value)||x.am;}
-    cM('mEd'); sv();
-  }
-  function delT(id) { if(confirm('Удалить?')){st.t=st.t.filter(function(i){return i.id!==id}); sv();} }
-  function delR(id) { if(confirm('Удалить?')){st.r=st.r.filter(function(i){return i.id!==id}); sv();} }
-  function rst() { if(confirm('Сбросить ВСЁ?')){st.o=[];st.r=[];st.t=[];st.l=[];sv();} }
-  function csv() {
-    var m = document.getElementById('repM').value, c = "\uFEFFДата;Тип;Описание;Оплата;Сумма\n";
-    st.t.filter(function(x){return !m||(x.d&&x.d.indexOf(m)===0)}).forEach(function(r){c+=r.tm+';'+(r.tp==='in'?'Приход':'Расход')+';'+r.tt+';'+r.mt+';'+(r.tp==='in'?r.am:-r.am)+'\n';});
-    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8;'})); a.download='report.csv'; a.click();
-  }
-  function rnd() {
+  function rnd(){
     var cI=0,cO=0,kI=0,kO=0;
     st.t.forEach(function(x){
-      if(x.tp==='in'&&x.mt==='cash')cI+=x.am; if(x.tp==='out'&&x.mt==='cash')cO+=x.am;
-      if(x.tp==='in'&&x.mt==='card')kI+=x.am; if(x.tp==='out'&&x.mt==='card')kO+=x.am;
+      if(x.tp==='in'&&x.mt==='cash')cI+=x.am;if(x.tp==='out'&&x.mt==='cash')cO+=x.am;
+      if(x.tp==='in'&&x.mt==='card')kI+=x.am;if(x.tp==='out'&&x.mt==='card')kO+=x.am;
     });
-    document.getElementById('cI').textContent=cI; document.getElementById('cO').textContent=cO; document.getElementById('cB').textContent=(cI-cO)+' ₽';
-    document.getElementById('kI').textContent=kI; document.getElementById('kO').textContent=kO; document.getElementById('kB').textContent=(kI-kO)+' ₽';
+    document.getElementById('cI').textContent=cI;document.getElementById('cO').textContent=cO;document.getElementById('cB').textContent=(cI-cO)+' ₽';
+    document.getElementById('kI').textContent=kI;document.getElementById('kO').textContent=kO;document.getElementById('kB').textContent=(kI-kO)+' ₽';
     document.getElementById('tB').textContent=(cI-cO+kI-kO)+' ₽';
     document.getElementById('pC').textContent=st.o.filter(function(x){return x.st!=='l'}).length+st.r.length;
-    document.getElementById('tfB').innerHTML=st.tf.map(function(x){return '<button type="button" class="tfb" onclick="document.getElementById(\'oRt\').value='+x.p+'">'+x.n+'<br><b style="color:#2563eb">'+x.p+' ₽</b></button>';}).join('');
+    document.getElementById('tfB').innerHTML=st.tf.map(function(x){return '<button type="button" class="tfb" onclick="document.getElementById(\'oRt\').value='+x.p+'">'+x.n+'<br><b style="color:#2563eb">'+x.p+' ₽</b></button>'}).join('');
     var now=Date.now();
-    document.getElementById('lO').innerHTML=st.o.filter(function(c){
-      var ov=c.st!=='l'&&now>c.un;
-      if(flt==='p')return c.st!=='l'; if(flt==='o')return ov; if(flt==='l')return c.st==='l'; return true;
-    }).map(function(c){
-      var ov=c.st!=='l'&&now>c.un;
-      var tg=c.st==='l'?'<span class="tag l">Выехал</span>':(ov?'<span class="tag o">Просрочено</span>':'<span class="tag p">На месте</span>');
+    document.getElementById('lO').innerHTML=st.o.filter(function(c){var ov=c.st!=='l'&&now>c.un;if(flt==='p')return c.st!=='l';if(flt==='o')return ov;if(flt==='l')return c.st==='l';return true}).map(function(c){
+      var ov=c.st!=='l'&&now>c.un,tg=c.st==='l'?'<span class="tag l">Выехал</span>':(ov?'<span class="tag o">Просрочено</span>':'<span class="tag p">На месте</span>');
       return '<div class="it"><div><b>'+c.pl+'</b> '+tg+'<div style="font-size:11px;color:#64748b">До: '+c.unS+'</div></div>'+(c.st!=='l'?'<button type="button" class="bsm" style="background:#dcfce7" onclick="opOut('+c.id+')">Выезд</button>':'')+'</div>';
     }).join('')||'<div style="color:#64748b;font-size:12px">Пусто</div>';
-    document.getElementById('lR').innerHTML=st.r.map(function(c){return '<div class="it"><div><b>'+c.pl+'</b> '+c.ow+'<div style="font-size:11px;color:#64748b">До: '+c.un+' · '+c.am+' ₽</div></div>'+(adm?'<button type="button" class="bsm" style="color:#dc2626" onclick="delR('+c.id+')">✕</button>':'')+'</div>';}).join('')||'<div style="color:#64748b;font-size:12px">Пусто</div>';
+    document.getElementById('lR').innerHTML=st.r.map(function(c){return '<div class="it"><div><b>'+c.pl+'</b> '+c.ow+'<div style="font-size:11px;color:#64748b">До: '+c.un+' · '+c.am+' ₽</div></div>'+(adm?'<button type="button" class="bsm" style="color:#dc2626" onclick="delR('+c.id+')">✕</button>':'')+'</div>'}).join('')||'<div style="color:#64748b;font-size:12px">Пусто</div>';
+    document.getElementById('lT').innerHTML=st.t.map(function(x){return '<div class="it"><div style="flex:1"><b style="color:'+(x.tp==='in'?'#16a34a':'#dc2626')+'">'+(x.tp==='in'?'+':'−')+x.am+' ₽</b> · '+x.tt+'<div style="font-size:10px;color:#64748b">'+x.tm+' · '+x.mt+'</div></div>'+(adm?'<button type="button" class="bsm" onclick="opEd('+x.id+')">✎</button><button type="button" class="bsm" style="color:#dc2626" onclick="delT('+x.id+')">✕</button>':'')+'</div>'}).join('')||'<div style="color:#64748b;font-size:12px">Пусто</div>';
+    document.getElementById('lL').innerHTML=st.l.map(function(x){return '<div class="it"><div><b>['+x.r+']</b> '+x.x+'<div style="font-size:10px;color:#64748b">'+x.t+'</div></div></div>'}).join('')||'<div style="color:#64748b;font-size:12px">Пусто</div>';
+  }
+  function ld(){
+    var d=document.getElementById('sDot');d.textContent='⏳';
+    var lc=localStorage.getItem('pk_v7');if(lc){try{st=Object.assign(st,JSON.parse(lc));rnd()}catch(e){}}
+    fetch(API).then(function(r){return r.text()}).then(function(t){
+
