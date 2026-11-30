@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Учёт Автостоянки</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 600px; padding-bottom: 50px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 20px; margin: 0; }
+    .sync-badge { font-size: 12px; padding: 5px 10px; border-radius: 20px; background: #e2e8f0; font-weight: 600; cursor: pointer; }
+    .sync-badge.ok { background: #dcfce7; color: #166534; }
+    .sync-badge.loading { background: #fef9c3; color: #854d0e; }
+    .sync-badge.err { background: #fee2e2; color: #991b1b; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); margin-bottom: 14px; }
+    .card-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 14px; margin: 4px 0; }
+    .stat-total { font-size: 17px; font-weight: 800; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .total-banner { background: #1e293b; color: #fff; text-align: center; padding: 14px; border-radius: 14px; font-size: 16px; margin-bottom: 16px; }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 16px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
+    .tab-btn { border: none; background: transparent; padding: 10px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 12px; background: #fff; color: var(--text); }
+    .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tariff-btn { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-weight: 600; font-size: 13px; cursor: pointer; text-align: left; }
+
+    .pay-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pay-btn { padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .pay-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; background: var(--primary); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 8px; }
+    .list-item:last-child { border-bottom: none; }
+    .badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #e2e8f0; margin-left: 4px; }
+    .del-btn { background: #fee2e2; color: var(--danger); border: none; padding: 7px 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🅿 Учёт Автостоянки</h1>
+    <div id="syncStatus" class="sync-badge" onclick="loadFromCloud()">🔄 Обновить</div>
+  </header>
+
+  <div class="grid-2">
+    <div class="card" style="margin:0">
+      <div class="card-title">💵 НАЛИЧНЫЕ</div>
+      <div class="stat-row"><span>Приход:</span><span id="cashIn">0 ₽</span></div>
+      <div class="stat-row"><span>Расход:</span><span id="cashOut">0 ₽</span></div>
+      <div class="stat-total">В кассе: <span id="cashBal">0 ₽</span></div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="card-title">💳 БЕЗНАЛИЧНЫЕ</div>
+      <div class="stat-row"><span>Приход:</span><span id="cardIn">0 ₽</span></div>
+      <div class="stat-row"><span>Расход:</span><span id="cardOut">0 ₽</span></div>
+      <div class="stat-total">На счёте: <span id="cardBal">0 ₽</span></div>
+    </div>
+  </div>
+
+  <div class="total-banner">
+    Общий остаток: <strong id="totalBal">0 ₽</strong>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('once', this)">🚗 Разовые</button>
+    <button type="button" class="tab-btn" onclick="switchTab('regular', this)">📅 Постоянные</button>
+    <button type="button" class="tab-btn" onclick="switchTab('expense', this)">💸 Расходы</button>
+  </div>
+
+  <div id="tab-once" class="section active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Разовая машина</strong>
+        <button type="button" class="btn-outline" onclick="openTariffModal()">⚙ Тарифы</button>
+      </div>
+      <div class="tariffs" id="tariffButtons"></div>
+      <input type="text" id="oncePlate" placeholder="Госномер или марка авто" />
+      <input type="number" id="onceAmount" placeholder="Сумма (₽)" inputmode="numeric" />
+      <div class="pay-switch">
+        <button type="button" class="pay-btn active" onclick="selectPay('once', 'cash', this)">💵 Наличные</button>
+        <button type="button" class="pay-btn" onclick="selectPay('once', 'card', this)">💳 Безнал</button>
+      </div>
+      <button type="button" class="btn btn-success" onclick="addOnceCar()">+ Записать машину</button>
+    </div>
+
+    <div class="card">
+      <strong>На стоянке (<span id="onceCount">0</span>)</strong>
+      <div id="onceList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="tab-regular" class="section">
+    <div class="card">
+      <strong style="display:block; margin-bottom:10px;">Постоянный клиент (Месяц)</strong>
+      <input type="text" id="regPlate" placeholder="Госномер и марка" />
+      <input type="text" id="regPhone" placeholder="Телефон или имя" />
+      <label>Оплачено до:</label>
+      <input type="date" id="regUntil" />
+      <input type="number" id="regAmount" placeholder="Сумма оплаты (₽)" inputmode="numeric" />
+      <div class="pay-switch">
+        <button type="button" class="pay-btn active" onclick="selectPay('reg', 'cash', this)">💵 Наличные</button>
+        <button type="button" class="pay-btn" onclick="selectPay('reg', 'card', this)">💳 Безнал</button>
+      </div>
+      <button type="button" class="btn" onclick="addRegularClient()">+ Добавить клиента</button>
+    </div>
+
+    <div class="card">
+      <strong>База постоянных (<span id="regCount">0</span>)</strong>
+      <div id="regList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="tab-expense" class="section">
+    <div class="card">
+      <strong style="display:block; margin-bottom:10px;">Внести расход</strong>
+      <input type="text" id="expDesc" placeholder="На что потрачено" />
+      <input type="number" id="expAmount" placeholder="Сумма расхода (₽)" inputmode="numeric" />
+      <div class="pay-switch">
+        <button type="button" class="pay-btn active" onclick="selectPay('exp', 'cash', this)">💵 Из наличных</button>
+        <button type="button" class="pay-btn" onclick="selectPay('exp', 'card', this)">💳 С безнала</button>
+      </div>
+      <button type="button" class="btn btn-danger" onclick="addExpense()">− Списать расход</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>История операций</strong>
+        <button type="button" class="btn-outline" style="color:var(--danger)" onclick="resetAll()">Сбросить всё</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="tariffModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">Настройка тарифов</h3>
+      <div id="tariffInputs"></div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" class="btn-outline" onclick="closeTariffModal()">Отмена</button>
+        <button type="button" class="btn" onclick="saveTariffs()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="editModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">Редактировать запись</h3>
+      <input type="text" id="editTitle" placeholder="Название / Госномер" />
+      <input type="number" id="editAmount" placeholder="Сумма (₽)" inputmode="numeric" />
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" class="btn-outline" onclick="closeEditModal()">Отмена</button>
